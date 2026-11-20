@@ -44,6 +44,16 @@ public final class SerqoClient {
         return request("POST", "/v1/search", query, true, idempotencyKey);
     }
 
+    /** Fetch real-time search suggestions or run multi-round keyword expansion. */
+    public JsonNode autocomplete(Map<String, ?> query) {
+        return autocomplete(query, null);
+    }
+
+    /** Fetch real-time search suggestions with an optional idempotency key. */
+    public JsonNode autocomplete(Map<String, ?> query, String idempotencyKey) {
+        return request("POST", "/v1/autocomplete", query, true, idempotencyKey);
+    }
+
     /** Return the current engine and search-type capability list. */
     public JsonNode engines() { return request("GET", "/v1/engines", null, true, null); }
 
