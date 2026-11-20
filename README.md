@@ -1,6 +1,6 @@
 # Serqo Java SDK
 
-Official Java client for the [Serqo Search API](https://serqo.io). Serqo provides real-time, low-latency Google, Bing, Baidu, and multi-engine SERP data. New accounts get 100 free requests on [serqo.io](https://serqo.io).
+Official Java client for the [Serqo Search API](https://serqo.io). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. Get started with 100 free requests on [serqo.io](https://serqo.io).
 
 Requires Java 11 or later. Jackson Databind is used to encode requests and preserve the flexible search response schema.
 
