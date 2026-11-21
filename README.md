@@ -58,3 +58,13 @@ The returned `JsonNode` is the full response envelope. Keep the API key in serve
 - API failures throw `SerqoException` with status, code, request ID, retryability, retry delay, and details.
 - Searches are not retried automatically. Reuse an idempotency key only with identical parameters.
 - See the [Serqo API Documentation](https://serqo.io/docs) and [shared API reference](API.md) for all search parameters, response fields, and pagination behavior.
+
+---
+
+## Documentation & Support
+
+- **Official Website**: [https://serqo.io](https://serqo.io)
+- **Web Documentation**: [https://serqo.io/docs](https://serqo.io/docs)
+- **API Reference**: [API.md](API.md)
+- **Get API Key (100 Free Credits)**: [https://serqo.io](https://serqo.io)
+- **License**: MIT
