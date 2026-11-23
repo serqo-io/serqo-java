@@ -1,6 +1,6 @@
 # Serqo Java SDK
 
-Official Java client for the [Serqo Search API](https://serqo.io). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. Get started with 100 free requests on [serqo.io](https://serqo.io).
+Official Java client for the [Serqo Search API](https://serqo.io). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. Get started with 500 free requests on [serqo.io](https://serqo.io).
 
 Requires Java 11 or later. Jackson Databind is used to encode requests and preserve the flexible search response schema.
 
@@ -66,5 +66,5 @@ The returned `JsonNode` is the full response envelope. Keep the API key in serve
 - **Official Website**: [https://serqo.io](https://serqo.io)
 - **Web Documentation**: [https://serqo.io/docs](https://serqo.io/docs)
 - **API Reference**: [API.md](API.md)
-- **Get API Key (100 Free Credits)**: [https://serqo.io](https://serqo.io)
+- **Get API Key (500 Free Credits)**: [https://serqo.io](https://serqo.io)
 - **License**: MIT
