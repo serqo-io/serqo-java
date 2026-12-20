@@ -21,13 +21,20 @@ The SDK `search` method returns this full envelope. Results are in `data.results
 | --- | --- | --- |
 | `q` | string, required | Search query. |
 | `engine` | `google` or `bing` | Search engine; defaults to `google`. |
-| `type` | `web`, `images`, `videos`, `news`, `shopping`, `forums`, `books`, `maps`, or `patents` | Search result type. Availability depends on the engine and can change. |
-| `gl` | two-letter lowercase country code | Search market, for example `us`. Omitted markets are selected by the service. |
-| `hl` | string | Search interface language code, for example `en`. |
-| `device` | `desktop` or `mobile` | Device context where supported. |
-| `start` | integer, 0–1,000,000 | Pagination offset. Use the `data.pagination.nextStart` returned by the API. |
+| `type` | `web`, `images`, `videos`, or `news` | Currently available search types. Other types are under maintenance or unsupported and return an error; check the service status page or `GET /v1/engines`. Defaults to `web`. |
+| `gl` | two-letter lowercase country code | Search market, for example `us`. If omitted, the service selects an available search country. Fixed-market tracking must pass both `gl` and `hl`. |
+| `hl` | string | Interface language code, for example `en`. If omitted, the request defaults to `en`. |
+| `device` | `desktop` | Only `desktop` is supported; `mobile` returns `422 INVALID_PARAM`. |
+| `location` | string, optional | Google location refinement, at most 256 UTF-8 bytes. It is not a general city-level targeting option. |
+| `uule` | string, optional | Pre-encoded Google UULE location token, at most 512 characters. Omit it for fixed-market tracking and pass `gl` and `hl`. |
+| `start` | integer, 0–1,000,000 | Pagination offset. Use `data.pagination.nextStart` from the response. |
+| `cursor` | string, optional | Opaque cursor from `data.pagination.nextCursor` when present. Send the same query parameters; do not combine `cursor` with `start`. |
 | `safe` | `off` or `active` | Safe search setting. |
-| `tbs` | string | Google time filter syntax such as `qdr:d`, `qdr:w`, or `qdr:m`. |
+| `tbs` | string | Time filter such as `qdr:d`, `qdr:w`, or `qdr:m`; Google and Bing map these to their time filters. |
+| `fields` | string or string[] | Keep only the listed field groups. Unknown names return `422 INVALID_PARAM`; omitted returns the full response. |
+| `mode` | `auto`, `fast`, or `rich` | Google web routing preference. `fast` prefers the faster response path with a shorter timeout and does not fall back to another routing tier on failure; `rich` prefers the fuller result-layout path and does not fall back to another tier on failure; `auto` uses default routing and normal fallback. Defaults to `auto`. |
+
+Supported `fields` values are `organic`, `total_results`, `paa`, `ai_overview`, `featured_snippet`, `knowledge_graph`, `related_searches`, `people_also_search_for`, `short_videos`, `shopping`, `local_pack`, `top_stories`, `inline_images`, `discussions`, `ads`, `news`, `images`, `videos`, and `sitelinks`. `organic` controls the main `data.results` list and `total_results` controls `data.searchInformation.totalResults`. Groups not returned by the selected engine or search type are absent rather than filled from another engine or type.
 
 Example request body:
 
@@ -41,11 +48,30 @@ Example request body:
 }
 ```
 
-The normalized `data` object includes `engine`, `type`, `query`, `searchInformation`, `results`, `features`, `pagination`, and `meta`. Result fields vary by search type; use the common fields when available and preserve unknown fields for forward compatibility. `data.pagination.hasNext` indicates another page; pass `data.pagination.nextStart` as the next request's `start` without changing the other query fields.
+Another example with a fixed market, richer layout, field selection and the next page offset:
+
+```json
+{
+  "q": "espresso machines",
+  "engine": "google",
+  "type": "web",
+  "gl": "de",
+  "hl": "de",
+  "mode": "rich",
+  "fields": ["organic", "total_results"],
+  "start": 10
+}
+```
+
+The normalized `data` object includes `engine`, `type`, `query`, `searchInformation`, `results`, `features`, `pagination`, and `meta`. Result fields vary by search type; use the common fields when available and preserve unknown fields for forward compatibility. `data.pagination.hasNext` indicates another page; pass `data.pagination.nextStart` as the next request's `start` without changing the other query fields, or pass `data.pagination.nextCursor` as `cursor` when it is present. Do not send `start` and `cursor` together.
+
+## Pagination, caching and billing
+
+Each page is a separate search request and is billed separately. Three pages generally cost 3× one request at the same rate; failed pages, timeouts and cancellations are not charged. At the default rate, cache hits consume 0 credits, while the available balance must still cover the full request cost before a search starts. `POST /v1/search` has no public cache-bypass parameter, so repeated identical requests may return `meta.cache: "hit"`; change the query or parameters when you need a fresh search. The autocomplete and trends endpoints accept `noCache`.
 
 ## Idempotency
 
-Search may consume credits when it succeeds. SDKs never retry automatically. If the connection ends before the response is known, the caller may retry the same parameters with the same `Idempotency-Key` value within 24 hours. The server then replays the first successful response. Reusing that key with different parameters returns `409 IDEMPOTENCY_KEY_REUSED`.
+Search may consume credits when it succeeds. SDKs never retry automatically. If the connection ends before the response is known, the caller may retry the same parameters with the same `Idempotency-Key` value within 24 hours. The server then replays the first successful response. Reusing that key with different parameters returns `409 IDEMPOTENCY_KEY_REUSED`. A `429` response includes `error.retryAfterMs`; wait at least that long before retrying.
 
 ## Other endpoints
 
