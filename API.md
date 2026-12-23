@@ -91,7 +91,7 @@ The `me` method returns the account snapshot for the key used in the request. Th
   "key": { "id": "a1b2c3d4-...", "prefix": "a1b2c3d4e5f6" },
   "plan": { "id": "pro", "name": "Pro", "status": "active", "renewsAt": "2027-01-23T00:00:00.000Z" },
   "credits": {
-    "available": 12580,
+    "available": 13080,
     "reserved": 20,
     "subscription": { "included": 20000, "used": null, "remaining": 5000, "expiresAt": null },
     "purchased": { "remaining": 7600 },
@@ -102,7 +102,7 @@ The `me` method returns the account snapshot for the key used in the request. Th
 }
 ```
 
-`data.plan` is null when the account has no subscription. `account.email` and `account.role` are deprecated fields kept for backward compatibility. `credits.available` is what can be spent right now (unexpired credits minus active holds); `credits.reserved` is currently held by in-flight searches. `credits.subscription.used` is null because usage is not attributed to a credit source (0 when the plan includes no credits), and `credits.bonus` is present only when unexpired bonus credits remain.
+`data.plan` is null when the account has no subscription. `account.email` and `account.role` are deprecated fields kept for backward compatibility. `credits.available` is what can be spent right now: the authoritative balance minus active holds, including legacy balances that have no credit lots and excluding expired credits; `credits.reserved` is currently held by in-flight searches. `credits.subscription.used` is null because usage is not attributed to a credit source (0 when the plan includes no credits). `credits.purchased.remaining` includes purchased credits, refunded credits, and legacy balances without source lots. `credits.bonus` is present only when unexpired bonus credits remain; the free-plan sign-up grant is stored as bonus credits, so a new free account shows `subscription.remaining: 0` and `bonus.remaining` with the grant.
 
 ## Credit usage headers
 
