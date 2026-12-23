@@ -57,7 +57,12 @@ public final class SerqoClient {
     /** Return the current engine and search-type capability list. */
     public JsonNode engines() { return request("GET", "/v1/engines", null, true, null); }
 
-    /** Return the account and key identifiers associated with this API key. */
+    /**
+     * Return the account snapshot associated with this API key: plan, credit
+     * balances, and API limits (`GET /v1/me`). The request is free and does not
+     * consume credits. Credit usage headers on search responses are sent by the
+     * API but not exposed by this method; read them from the raw HTTP response.
+     */
     public JsonNode me() { return request("GET", "/v1/me", null, true, null); }
 
     /** Check the product API process without sending an API key. */

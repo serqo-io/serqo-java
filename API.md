@@ -78,8 +78,35 @@ Search may consume credits when it succeeds. SDKs never retry automatically. If 
 | SDK method | Endpoint | Authentication | Response data |
 | --- | --- | --- | --- |
 | `engines()` | `GET /v1/engines` | `x-api-key` | `data.engines`: engine IDs, display names, supported types, and pagination mode. |
-| `me()` | `GET /v1/me` | `x-api-key` | `data.account` and `data.key` identifiers; never includes the secret key. |
+| `me()` | `GET /v1/me` | `x-api-key` | `data.account` and `data.key` identifiers, `data.plan`, `data.credits`, `data.limits`, and `data.updatedAt`; never includes the secret key. |
 | `health()` | `GET /v1/health` | None | Minimal product API process status; does not verify search-engine availability. |
+
+## Account snapshot (`GET /v1/me`)
+
+The `me` method returns the account snapshot for the key used in the request. The endpoint is free, does not consume credits, and keeps working at zero balance; it has its own rate limit of 60 requests per minute per API key and is independent of the search rate limit. Example `data` payload (example numbers):
+
+```json
+{
+  "account": { "id": "6f0c2b1e-...", "email": "dev@example.com", "role": "user" },
+  "key": { "id": "a1b2c3d4-...", "prefix": "a1b2c3d4e5f6" },
+  "plan": { "id": "pro", "name": "Pro", "status": "active", "renewsAt": "2027-01-23T00:00:00.000Z" },
+  "credits": {
+    "available": 12580,
+    "reserved": 20,
+    "subscription": { "included": 20000, "used": null, "remaining": 5000, "expiresAt": null },
+    "purchased": { "remaining": 7600 },
+    "bonus": { "remaining": 500, "expiresAt": null }
+  },
+  "limits": { "requestsPerSecond": 20, "maxConcurrency": 50 },
+  "updatedAt": "2026-12-23T10:00:00.000Z"
+}
+```
+
+`data.plan` is null when the account has no subscription. `account.email` and `account.role` are deprecated fields kept for backward compatibility. `credits.available` is what can be spent right now (unexpired credits minus active holds); `credits.reserved` is currently held by in-flight searches. `credits.subscription.used` is null because usage is not attributed to a credit source (0 when the plan includes no credits), and `credits.bonus` is present only when unexpired bonus credits remain.
+
+## Credit usage headers
+
+Successful and failed `POST /v1/search`, autocomplete/suggest, and trends responses carry `X-Credits-Used` (the amount actually settled; `0` when nothing was charged), `X-Credits-Remaining` (available balance at settlement time, same meaning as `credits.available` on `GET /v1/me`; omitted when it cannot be determined), and `X-Request-Id` (same value as the JSON `requestId`). Failed requests that were not charged return `X-Credits-Used: 0`; a `402 INSUFFICIENT_CREDITS` response also reports the balance in `X-Credits-Remaining`, with `error.details.requiredCredits` and `error.details.availableCredits` in the body. Unauthenticated 401 responses carry no credit headers. The SDKs return parsed JSON only, so read these headers from the raw HTTP response of the underlying HTTP client if you need them; browsers can only read them cross-origin when the server exposes them, and this API does not enable CORS today.
 
 ## Errors
 
