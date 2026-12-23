@@ -83,7 +83,7 @@ Search may consume credits when it succeeds. SDKs never retry automatically. If 
 
 ## Account snapshot (`GET /v1/me`)
 
-The `me` method returns the account snapshot for the key used in the request. The endpoint is free, does not consume credits, and keeps working at zero balance; it has its own rate limit of 60 requests per minute per API key and is independent of the search rate limit. Example `data` payload (example numbers):
+The `me` method returns the account snapshot for the key used in the request. The endpoint is free, does not consume credits, and keeps working at zero balance; it has its own rate limit of 60 requests per minute per API key (counted per service instance) and is independent of the search rate limit. Example `data` payload (example numbers):
 
 ```json
 {
@@ -106,7 +106,7 @@ The `me` method returns the account snapshot for the key used in the request. Th
 
 ## Credit usage headers
 
-Successful and failed `POST /v1/search`, autocomplete/suggest, and trends responses carry `X-Credits-Used` (the amount actually settled; `0` when nothing was charged), `X-Credits-Remaining` (available balance at settlement time, same meaning as `credits.available` on `GET /v1/me`; omitted when it cannot be determined), and `X-Request-Id` (same value as the JSON `requestId`). Failed requests that were not charged return `X-Credits-Used: 0`; a `402 INSUFFICIENT_CREDITS` response also reports the balance in `X-Credits-Remaining`, with `error.details.requiredCredits` and `error.details.availableCredits` in the body. Unauthenticated 401 responses carry no credit headers. The SDKs return parsed JSON only, so read these headers from the raw HTTP response of the underlying HTTP client if you need them; browsers can only read them cross-origin when the server exposes them, and this API does not enable CORS today.
+Successful and failed `POST /v1/search`, autocomplete/suggest, and trends responses carry `X-Credits-Used` (the amount actually settled; `0` when nothing was charged), `X-Credits-Remaining` (available balance at settlement time, same meaning as `credits.available` on `GET /v1/me`; omitted when it cannot be determined), and `X-Request-Id` (same value as the JSON `requestId`). Failed requests that were not charged return `X-Credits-Used: 0`, including authenticated requests rejected before billing such as `503 SEARCH_CAPACITY`; a `402 INSUFFICIENT_CREDITS` response also reports the balance in `X-Credits-Remaining`, with `error.details.requiredCredits` and `error.details.availableCredits` in the body. Unauthenticated 401 responses carry no credit headers. SDKs return parsed JSON and do not expose response headers; to read `X-Credits-*`, call the API directly with a raw HTTP client. Browsers can only read these headers on cross-origin responses when the server exposes them, and this API does not enable CORS today.
 
 ## Errors
 
