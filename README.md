@@ -10,7 +10,7 @@ Requires Java 11 or later. Jackson Databind is used to encode requests and prese
 <dependency>
   <groupId>io.serqo</groupId>
   <artifactId>serqo-java</artifactId>
-  <version>0.1.2</version>
+  <version>1.0.0</version>
 </dependency>
 ```
 
@@ -70,4 +70,4 @@ The returned `JsonNode` is the full response envelope. Keep the API key in serve
 - **Pricing**: [https://serqo.io/pricing](https://serqo.io/pricing)
 - **Live API Benchmarks**: [https://serqo.io/benchmarks](https://serqo.io/benchmarks)
 - **Get API Key (500 one-time credits)**: [https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys](https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys)
-- **License**: MIT
+- **License**: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
