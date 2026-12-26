@@ -1,0 +1,49 @@
+# Build, test, sign, and upload the Java SDK to the Sonatype Central Portal.
+# The POM sets autoPublish=false, so the upload stays in the Central Portal
+# staging area until a maintainer reviews and publishes the deployment there.
+name: Publish Maven Central package
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17, Maven, and signing key
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: GPG_PASSPHRASE
+
+      - name: Check tag matches project version
+        run: |
+          PROJECT_VERSION="$(mvn -B help:evaluate -Dexpression=project.version -q -DforceStdout)"
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$TAG_VERSION" != "$PROJECT_VERSION" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match project version ${PROJECT_VERSION}" >&2
+            exit 1
+          fi
+
+      - name: Verify and upload to the Central Portal
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: mvn -B -Prelease deploy
