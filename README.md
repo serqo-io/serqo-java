@@ -1,6 +1,6 @@
 # Serqo Java SDK
 
-Official Java client for the [Serqo Search API](https://serqo.io). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. New accounts get 500 one-time credits on [serqo.io](https://serqo.io).
+Official Java client for the [Serqo Search API](https://serqo.io?utm_source=github&utm_medium=readme&utm_campaign=sdk-java&utm_content=readme_signup). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. New accounts get 500 one-time credits on [serqo.io](https://serqo.io?utm_source=github&utm_medium=readme&utm_campaign=sdk-java&utm_content=readme_signup).
 
 Requires Java 11 or later. Jackson Databind is used to encode requests and preserve the flexible search response schema.
 
@@ -58,16 +58,16 @@ The returned `JsonNode` is the full response envelope. Keep the API key in serve
 - API failures throw `SerqoException` with status, code, request ID, retryability, retry delay, and details.
 - Searches are not retried automatically. Reuse an idempotency key only with identical parameters within 24 hours; different parameters return `409 IDEMPOTENCY_KEY_REUSED`.
 - Only `desktop` is supported for `device`, and only `web`, `images`, `videos`, and `news` search types are currently available. Pass both `gl` and `hl` for fixed-market results. Request maps may include `fields`, `mode`, `location`, `uule`, and `cursor`; do not combine `cursor` with `start`. Each page is billed separately, cache hits consume 0 credits at the default rate, and failed requests are not charged.
-- See the [Serqo API Documentation](https://serqo.io/docs) and [shared API reference](API.md) for all search parameters, response fields, and pagination behavior.
+- See the [Serqo API Documentation](https://serqo.io/docs?utm_source=github&utm_medium=readme&utm_campaign=sdk-java&utm_content=readme_docs) and [shared API reference](API.md) for all search parameters, response fields, and pagination behavior.
 
 ---
 
 ## Documentation & Support
 
-- **Official Website**: [https://serqo.io](https://serqo.io)
-- **Web Documentation**: [https://serqo.io/docs](https://serqo.io/docs)
+- **Official Website**: [https://serqo.io](https://serqo.io?utm_source=github&utm_medium=readme&utm_campaign=sdk-java&utm_content=readme_intro)
+- **Web Documentation**: [https://serqo.io/docs](https://serqo.io/docs?utm_source=github&utm_medium=readme&utm_campaign=sdk-java&utm_content=readme_docs)
 - **API Reference**: [API.md](API.md)
-- **Pricing**: [https://serqo.io/pricing](https://serqo.io/pricing)
-- **Live API Benchmarks**: [https://serqo.io/benchmarks](https://serqo.io/benchmarks)
-- **Get API Key (500 one-time credits)**: [https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys](https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys)
+- **Pricing**: [https://serqo.io/pricing](https://serqo.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=sdk-java&utm_content=readme_pricing)
+- **Live API Benchmarks**: [https://serqo.io/benchmarks](https://serqo.io/benchmarks?utm_source=github&utm_medium=readme&utm_campaign=sdk-java&utm_content=readme_benchmarks)
+- **Get API Key (500 one-time credits)**: [https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys](https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys&utm_source=github&utm_medium=readme&utm_campaign=sdk-java&utm_content=readme_signup)
 - **License**: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
